@@ -41,7 +41,7 @@ function Images() {
     title: "Photos",
     description: "Photo albums from Believers Equipping Network services and events.",
   });
-  const { status, data: albums, error, reload } = useAsync(listGalleryAlbums);
+  const { status, data: albums, error, reload } = useAsync(listGalleryAlbums, [], { cacheKey: "gallery:albums" });
 
   return (
     <main>

@@ -19,7 +19,9 @@ const noImages = async () => [];
 
 function ImageAlbum() {
   const { album: slug } = useParams();
-  const albumState = useAsync(() => getGalleryAlbum(slug), [slug]);
+  const albumState = useAsync(() => getGalleryAlbum(slug), [slug], {
+    cacheKey: `gallery:album:${slug}`,
+  });
   const album = albumState.status === "success" ? albumState.data : null;
   const notFound = albumState.status === "success" && !album;
   const title = album?.title ?? (notFound ? "Album not found" : "Photos");
@@ -34,7 +36,9 @@ function ImageAlbum() {
       albumId === undefined ? noImages() : listGalleryImages({ albumId, before, limit: PAGE_SIZE }),
     [albumId],
   );
-  const paged = usePaginatedList(fetchPage, cursorOf, PAGE_SIZE);
+  const paged = usePaginatedList(fetchPage, cursorOf, PAGE_SIZE, {
+    cacheKey: albumId === undefined ? null : `gallery:photos:${albumId ?? "unsorted"}`,
+  });
   const { items: images, hasMore, loadMore } = paged;
   // Until the album resolves, show the page as loading (or the album lookup's error).
   const status = albumState.status === "success" ? paged.status : albumState.status;
