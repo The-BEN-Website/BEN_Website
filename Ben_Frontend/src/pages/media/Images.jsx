@@ -6,19 +6,19 @@ import RemoteImage from "../../components/ui/RemoteImage";
 import SubpageHeader from "../../sections/media/SubpageHeader";
 import Socials from "../../sections/shared/Socials";
 import useAsync from "../../hooks/useAsync";
-import { albumSlug, listGalleryAlbums, UNCATEGORIZED_TITLE } from "../../api/gallery";
+import { albumSlug, listGalleryAlbums } from "../../api/gallery";
 import { cloudinaryResize } from "../../lib/cloudinary";
 import usePageMeta from "../../hooks/usePageMeta";
 
 const cardClass = "relative block aspect-[397/309] overflow-hidden rounded-[20px] bg-placeholder";
 
-function AlbumCard({ category, cover, count }) {
-  const title = category ?? UNCATEGORIZED_TITLE;
+function AlbumCard({ album }) {
+  const { title, cover, count } = album;
 
   return (
     <li>
       <Link
-        to={`/media/images/${albumSlug(category)}`}
+        to={`/media/images/${albumSlug(album)}`}
         aria-label={`${title}, ${count} photos`}
         className={`${cardClass} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
       >
@@ -64,7 +64,7 @@ function Images() {
               <li key={i} aria-hidden="true" className={`${cardClass} animate-pulse`} />
             ))}
           {status === "success" &&
-            albums.map((album) => <AlbumCard key={album.category ?? "uncategorized"} {...album} />)}
+            albums.map((album) => <AlbumCard key={album.id ?? "unsorted"} album={album} />)}
         </ul>
       </Container>
 
