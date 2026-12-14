@@ -4,6 +4,7 @@ import { GiHamburgerMenu } from "react-icons/gi";
 import { MdOutlineClose } from "react-icons/md";
 import Logo from "../../assets/brand/logo-lockup.png";
 import Container from "../ui/Container";
+import useStoreOpen from "../../hooks/useStoreOpen";
 
 const links = [
   { to: "/", label: "Home" },
@@ -25,6 +26,8 @@ const linkClass = ({ isActive }) =>
 function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const storeOpen = useStoreOpen();
+  const visibleLinks = links.filter(({ to }) => to !== "/store" || storeOpen === true);
 
   // Close the mobile menu whenever the route changes
   useEffect(() => setOpen(false), [pathname]);
@@ -38,7 +41,7 @@ function Header() {
 
         <nav className="hidden lg:block">
           <ul className="flex items-center gap-6">
-            {links.map(({ to, label }) => (
+            {visibleLinks.map(({ to, label }) => (
               <li key={to}>
                 <NavLink to={to} end={to === "/"} className={linkClass}>
                   {label}
@@ -62,7 +65,7 @@ function Header() {
       {open && (
         <nav className="border-t border-line bg-white lg:hidden">
           <ul className="flex flex-col px-4 py-2 sm:px-8">
-            {links.map(({ to, label }) => (
+            {visibleLinks.map(({ to, label }) => (
               <li key={to}>
                 <NavLink to={to} end={to === "/"} className={(s) => `block py-3 ${linkClass(s)}`}>
                   {label}

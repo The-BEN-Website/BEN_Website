@@ -9,14 +9,16 @@ import Branches from "../sections/home/Branches";
 import Discipleship from "../sections/home/Discipleship";
 import Socials from "../sections/shared/Socials";
 import usePageMeta from "../hooks/usePageMeta";
+import useStoreOpen from "../hooks/useStoreOpen";
 
 function Home() {
   usePageMeta({});
+  const storeOpen = useStoreOpen();
   return (
     <>
       <Hero />
       <BirthdayBanner />
-      <StoreBanner />
+      {storeOpen === true && <StoreBanner />}
       {/* <HscmBanner /> */}
       <Welcome />
       <JoinUs />

@@ -1,9 +1,10 @@
 import React, {useCallback,useEffect,useRef,useState} from 'react';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,Navigate,useSearchParams} from 'react-router-dom';
 import Container from '../components/ui/Container';
 import Button from '../components/ui/Button';
 import ProductCard from '../sections/store/ProductCard';
 import usePageMeta from '../hooks/usePageMeta';
+import useStoreOpen from '../hooks/useStoreOpen';
 import {loadCampCatalogue,campStoreRequest,checkoutConfigured} from '../api/store';
 import {addCartItem,cartTotal,formatNaira,lineKey,readSavedCart,reconcileCart} from '../data/store';
 const CART_KEY='ben-camp-cart-v1', PENDING_KEY='ben-camp-checkout-v1';
@@ -12,7 +13,17 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}c
 function pending(){try{return JSON.parse(read(PENDING_KEY));}catch{return null;}}
 function safeCheckoutUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='checkout.paystack.com'?u.href:null;}catch{return null;}}
 const inputClass='mt-2 block w-full rounded-lg border border-line-strong bg-white px-3 py-3 text-base';
+// The store is hidden while preorders are closed in the admin. Paystack returns
+// buyers to /store?reference=…, so those visits always get through to see their receipt.
 export default function Store(){
+ const [params]=useSearchParams();
+ const open=useStoreOpen();
+ if(params.get('reference'))return <StorePage/>;
+ if(open===null)return <main className="min-h-[60vh]" aria-busy="true"/>;
+ if(!open)return <Navigate to="/" replace/>;
+ return <StorePage/>;
+}
+function StorePage(){
  const [params,setParams]=useSearchParams();
  const reference=params.get('reference');
  usePageMeta({title:'Store',description:'Shop BEN shirts and the HSCM collection. Choose your colours and sizes, pay online and collect at camp.',noindex:Boolean(reference)});
